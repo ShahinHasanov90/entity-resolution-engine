@@ -131,6 +131,8 @@ def detect_script(text: str) -> str:
     cyrillic_count = sum(1 for c in text if "\u0400" <= c <= "\u04ff")
     latin_count = sum(1 for c in text if ("A" <= c <= "Z") or ("a" <= c <= "z"))
 
+    if cyrillic_count and latin_count:
+        return "mixed"
     if cyrillic_count > latin_count:
         return "cyrillic"
     elif latin_count > cyrillic_count:
