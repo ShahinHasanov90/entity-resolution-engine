@@ -64,6 +64,6 @@ Input Query
 
 2. **Transliteration before matching**: Converting Cyrillic to Latin allows cross-script matching without needing multilingual embeddings.
 
-3. **LRU + TTL cache**: Customs documents often repeat the same companies. Caching dramatically reduces latency for repeated queries while TTL ensures freshness.
+3. **LRU + TTL cache**: Business records often repeat the same companies. Caching dramatically reduces latency for repeated queries while TTL ensures freshness.
 
 4. **Configurable weights**: Different deployment contexts may need different fuzzy/semantic balances. YAML configuration allows tuning without code changes.

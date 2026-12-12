@@ -13,7 +13,7 @@ setup(
     version="1.0.0",
     author="Shahin Hasanov",
     author_email="apucalip@gmail.com",
-    description="Multilingual company name resolver for customs trade documents using fuzzy matching and semantic similarity",
+    description="Multilingual company name resolver for business records using fuzzy matching and semantic similarity",
     long_description=long_description,
     long_description_content_type="text/markdown",
     url="https://github.com/ShahinHasanov90/multilingual-entity-resolver",

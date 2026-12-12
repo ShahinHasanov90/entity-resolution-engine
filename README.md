@@ -5,11 +5,11 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 ![NLP](https://img.shields.io/badge/NLP-sentence--BERT-orange)
 
-Production-ready NLP pipeline for resolving company names across **Azerbaijani**, **Russian**, and **English** in customs trade documents using fuzzy matching and semantic similarity.
+NLP pipeline for resolving company names across **Azerbaijani**, **Russian**, and **English** in business and financial records (KYC / AML counterparty screening) using fuzzy matching and semantic similarity.
 
 ## Problem Statement
 
-International trade documents — customs declarations, bills of lading, transit permits — frequently reference the same company under different names, scripts, and transliterations. A single entity like "Qafqaz Dəmir Yolları" might appear as "Caucasus Railways", "КДЖ", or "Кавказские Железные Дороги" across different records. Manual reconciliation is slow, error-prone, and doesn't scale. This pipeline automates multilingual entity resolution with sub-second latency.
+Business records — invoices, contracts, payment and registry data — frequently reference the same company under different names, scripts, and transliterations. A single entity like "Qafqaz Dəmir Yolları" might appear as "Caucasus Railways", "КДЖ", or "Кавказские Железные Дороги" across different records. Manual reconciliation is slow, error-prone, and doesn't scale. This pipeline automates multilingual entity resolution.
 
 ## Architecture
 
@@ -54,7 +54,7 @@ International trade documents — customs declarations, bills of lading, transit
 ### Installation
 
 ```bash
-git clone https://github.com/ShahinHasanov90/multilingual-entity-resolver.git
+git clone https://github.com/ShahinHasanov90/entity-resolution-engine.git
 cd multilingual-entity-resolver
 pip install -r requirements.txt
 ```
@@ -117,14 +117,7 @@ cache:
 
 ## Performance
 
-| Metric | Value |
-|--------|-------|
-| Single lookup latency | ~12ms (cached), ~45ms (uncached) |
-| Throughput | ~10K lookups/sec on single core (cached) |
-| Model load time | ~2s (first request) |
-| Memory footprint | ~250MB (model + cache) |
-
-*Benchmarks on synthetic data, single-core, Apple M1.*
+No published benchmark yet. Evaluation on [AzNameMatch](https://github.com/ShahinHasanov90/aznamematch) is planned.
 
 ## API Reference
 
