@@ -9,7 +9,7 @@ Production-ready NLP pipeline for resolving company names across **Azerbaijani**
 
 ## Problem Statement
 
-International trade documents — customs declarations, bills of lading, transit permits — frequently reference the same company under different names, scripts, and transliterations. A single entity like "Qafqaz Dəmir Yolları" might appear as "Caucasus Railways", "КДЖ", or "Кавказские Железные Дороги" across different records. Manual reconciliation is slow, error-prone, and doesn't scale. This pipeline automates multilingual entity resolution with sub-second latency.
+International trade documents — customs declarations, bills of lading, transit permits — frequently reference the same company under different names, scripts, and transliterations. A single entity like "Qafqaz Dəmir Yolları" might appear as "Caucasus Railways", "КДЖ", or "Кавказские Железные Дороги" across different records. Manual reconciliation is slow, error-prone, and doesn't scale. This pipeline automates multilingual entity resolution.
 
 ## Architecture
 
@@ -77,22 +77,25 @@ curl -X POST http://localhost:8000/resolve \
 
 ### Example Response
 
+Response shape. The values are placeholders, not measured output: scores
+depend on the model and the registry, `elapsed_ms` on the machine.
+
 ```json
 {
   "query": "Кавказские Железные Дороги",
   "results": [
     {
-      "name": "Qafqaz Dəmir Yolları",
-      "matched_variant": "Кавказские Железные Дороги",
-      "score": 0.9712,
-      "fuzzy_score": 0.9500,
-      "semantic_score": 0.9854,
+      "name": "<canonical name>",
+      "matched_variant": "<variant that matched>",
+      "score": "<combined score, 0-1>",
+      "fuzzy_score": "<0-1>",
+      "semantic_score": "<0-1>",
       "method": "fuzzy+semantic",
-      "company_id": 1
+      "company_id": "<id>"
     }
   ],
-  "count": 1,
-  "elapsed_ms": 12.34
+  "count": "<number of results>",
+  "elapsed_ms": "<server-side resolve time>"
 }
 ```
 
@@ -117,14 +120,29 @@ cache:
 
 ## Performance
 
+Measured with `benchmarks/bench_resolver.py` on the bundled
+`data/sample_companies.json` (50 companies, 198 distinct normalized variants;
+the 201 names in the file are used as queries). In-process calls in a single
+Python process, no HTTP. Intel Xeon @ 2.30GHz, 4 vCPU cloud VM, Python 3.13.18,
+rapidfuzz 3.14.7.
+
 | Metric | Value |
 |--------|-------|
-| Single lookup latency | ~12ms (cached), ~45ms (uncached) |
-| Throughput | ~10K lookups/sec on single core (cached) |
-| Model load time | ~2s (first request) |
-| Memory footprint | ~250MB (model + cache) |
+| Cached `resolve()` throughput | ~134,700 lookups/s (median of 5 runs, 10,050 calls each) |
+| Cached `resolve()` latency | p50 6.4 µs, p95 11.2 µs |
+| Fuzzy candidate stage (`batch_fuzzy_scores` vs 198 variants) | p50 0.11 ms, p95 0.14 ms per query |
 
-*Benchmarks on synthetic data, single-core, Apple M1.*
+```bash
+PYTHONPATH=. python benchmarks/bench_resolver.py --runs 5
+```
+
+Not measured: the sentence-BERT stage, uncached end-to-end latency, model load
+time and memory footprint. These need the `all-MiniLM-L6-v2` weights, which
+could not be downloaded in the benchmark environment; the cached numbers above
+were collected with the semantic stage stubbed out (a cache hit never reaches
+it). On a machine with the model available, `--with-model` adds those
+measurements; that mode has not been run yet, so no figures are published.
+Earlier figures in this section had no reproducible script and were removed.
 
 ## API Reference
 
@@ -153,6 +171,7 @@ multilingual-entity-resolver/
 │   ├── similarity.py            # rapidfuzz + sentence-BERT scoring
 │   ├── cache.py                 # Thread-safe LRU cache with TTL
 │   └── api.py                   # FastAPI endpoints
+├── benchmarks/bench_resolver.py # Reproducible lookup benchmark
 ├── tests/                       # pytest test suite
 ├── data/sample_companies.json   # 50 synthetic company entries
 └── docs/architecture.md         # Detailed architecture docs

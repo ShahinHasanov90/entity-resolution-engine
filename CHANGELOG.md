@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+### Changed
+- README performance figures (Apple M1, ~10K cached lookups/sec, latency,
+  load time, memory) were not reproducible and were replaced by results from
+  `benchmarks/bench_resolver.py`; model-dependent figures are not published
+  until measured.
+
 ## [1.1.0] - 2026-01-05
 ### Added
 - Thread-safe LRU cache with TTL for high-throughput scenarios
